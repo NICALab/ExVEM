@@ -15,13 +15,9 @@ EM segmentation software and post-processing packages are not required.
 
 ## ExM to virtual EM
 
-![Representative ExM input and ExVEM output](assets/exvem_translation_preview.png)
-
-Bottom-right field of view from slice `z=8` of the public `ExM_input.tif`
-demo, translated with the released `G_AB_Mouse_pretrained.pth` generator. The
-input and output show identical coordinates. For visualization, the ExVEM
-panel uses the display range produced by pressing ImageJ **Auto** five times;
-this display-only adjustment does not alter the released model or raw output.
+| ExM input | ExVEM output |
+|:---:|:---:|
+| <img src="assets/exm_input_z8_bottom_right.png" width="480" alt="ExM input"> | <img src="assets/exvem_output_z8_bottom_right.png" width="480" alt="ExVEM output"> |
 
 ## Downloads
 
@@ -47,7 +43,7 @@ optimizers, and scheduler states are not needed unless resuming full training.
 - PyTorch 2.6.0 with CUDA 12.4
 - NVIDIA driver 550.144.03
 - NVIDIA GeForce RTX 3090 with 24 GB VRAM
-- Package versions are specified in [`requirements.yml`](requirements.yml).
+- Package versions are specified in [`requirements.txt`](requirements.txt).
 
 Linux is the tested operating system. Inference also supports CPU execution,
 but training currently requires an NVIDIA CUDA GPU. For the default
@@ -56,13 +52,16 @@ is recommended for comfortable operation and larger batches.
 
 ## 2. Installation guide
 
-Clone the repository and create the Conda environment:
+Clone the repository, create a Python virtual environment, and install all
+dependencies with pip:
 
 ```bash
 git clone git@github.com:NICALab/ExVEM.git
 cd ExVEM
-conda env create -f requirements.yml
-conda activate ExVEM
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
 Typical installation time is 10–20 minutes on a desktop with a broadband
@@ -177,7 +176,7 @@ docs/INFERENCE.md        detailed inference tutorial
 docs/TRAINING.md         detailed training tutorial
 demo_data/README.md      demo bundle layout
 checkpoints/README.md    pretrained-weight layout
-requirements.yml         tested Conda environment
+requirements.txt         tested pip dependencies
 ```
 
 ## Citation
