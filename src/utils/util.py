@@ -6,20 +6,23 @@ import torch
 import random
 
 def parse_arguments():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Train the ExVEM ExM-to-virtual-EM translation model")
     # experiment
     parser.add_argument("--random_seed", type=int, default=0, help="random seed for rng")
     parser.add_argument("--effective_iter", type=int, default=0, help="effective_iter to start training from (need effective_iter model)")
     parser.add_argument("--n_epochs", type=int, default=500, help="number of epochs of training")
-    parser.add_argument("--exp_name", type=str, default="myEXP", help="name of the experiment")
+    parser.add_argument("--exp_name", type=str, default="ExVEM_experiment", help="name of the experiment")
     parser.add_argument("--results_dir", type=str, default="./results", help="root directory to save results")
 
     # dataset
-    parser.add_argument("--LM_data_path", type=str, nargs="+", help="path to the LM data")
+    parser.add_argument(
+        "--ExM_data_path", "--LM_data_path", dest="LM_data_path", type=str,
+        nargs="+", required=True, help="path(s) to the ExM Zarr data",
+    )
     parser.add_argument("--LM_data_path_paired", type=str, nargs="+", help="path to the pair LM data")
-    parser.add_argument("--EM_data_path", type=str, nargs="+", help="path to the EM data")
-    parser.add_argument("--patch_size", type=int, default=[1, 512, 512], nargs="+", help="size of the patches")
-    parser.add_argument("--patch_overlap", type=int, default=[0, 256, 256], nargs="+", help="size of the patch overlap")
+    parser.add_argument("--EM_data_path", type=str, nargs="+", required=True, help="path(s) to the EM Zarr data")
+    parser.add_argument("--patch_size", type=int, default=[16, 256, 256], nargs=3, help="patch size in Z Y X order")
+    parser.add_argument("--patch_overlap", type=int, default=[8, 128, 128], nargs=3, help="patch overlap in Z Y X order")
 
     # training
     parser.add_argument("--lr", type=float, default=3e-4, help="adam: learning rate")
@@ -29,8 +32,6 @@ def parse_arguments():
     parser.add_argument("--lambda_content", type=float, default=50.0, help="content loss weight")
     parser.add_argument("--lambda_vgg", type=float, default=1.0, help="vgg loss weight")
     parser.add_argument("--lambda_aug", type=float, default=1.0, help="augmentation consistency loss weight")
-    parser.add_argument("--lambda_affinity", type=float, default=5.0, help="affinity loss weight")
-    parser.add_argument("--lambda_GAN_affinity", type=float, default=1.0, help="GAN affinity loss weight")
     parser.add_argument("--batch_size", type=int, default=1, help="size of the batches")
     parser.add_argument("--content_loss_A_threshold", type=float, default=110, help="threshold for content loss weight")
     parser.add_argument("--content_loss_A_pair_threshold", type=float, default=110, help="threshold for content loss weight")

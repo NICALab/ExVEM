@@ -1,5 +1,5 @@
 """
-Anisotropic 3D U-Net model for VCM application.
+Anisotropic 3D U-Net generator for ExVEM.
 Variant of the following paper.
 Lee, Kisuk, et al. "Superhuman accuracy on the SNEMI3D connectomics challenge." arXiv preprint arXiv:1706.00120 (2017).
 """
@@ -115,6 +115,11 @@ class Anisotrpic_UNet3D(nn.Module):
         x = self.one_by_one_conv(x)
 
         return x
+
+
+# Correctly spelled public alias. Keep the historical class name above so that
+# released state_dict parameter names and existing user scripts remain compatible.
+AnisotropicUNet3D = Anisotrpic_UNet3D
 
 
 if __name__=="__main__":

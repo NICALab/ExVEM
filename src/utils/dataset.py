@@ -2,8 +2,6 @@ import math
 import zarr
 import numpy as np
 import torch
-import torchio as tio
-
 from torch.utils.data import Dataset
 
 def random_transform(input, is_rotate=True):

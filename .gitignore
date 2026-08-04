@@ -2,7 +2,15 @@ total_image_EM.zarr/
 total_image_LM.zarr/
 results/
 precomputed/
+outputs/
+checkpoints/*.pth
+demo_data/inference/
+demo_data/training/
+demo_data/*.tif
+demo_data/*.tiff
 *.pyc
 *.pyo
+__pycache__/
+.pytest_cache/
 .vscode
 *.tmp

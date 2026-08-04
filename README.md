@@ -1,97 +1,171 @@
-# ExEM: Automated analysis of densely labeled expansion microscopy images using electron microscopy resources
+# ExVEM: Expansion Microscopy to Virtual Electron Microscopy
 
-Understanding cellular mechanisms requires nanoscale imaging that simultaneously captures molecular specificity and ultrastructural context. Expansion microscopy (ExM) with antibody and pan-protein staining offers a promising alternative to electron microscopy (EM). However, ExM images lack the sharp contrast and structural clarity of EM, complicating interpretation and limiting compatibility with the extensive computational ecosystem developed for EM-based analysis. Here, we introduce ExEM (Expansion-enabled virtual Electron Microscopy), a self-supervised learning–based framework that transforms ExM images into virtual EM images with enhanced contrast and clearly defined structural boundaries. By learning from EM data, ExEM facilitates intuitive interpretation and bridges the modality gap, allowing ExM datasets to be analyzed using pre-existing EM-trained segmentation models without manual annotation or model retraining. This approach enables automated, high-throughput analysis of densely labeled ExM volumes using EM-style tools and resources, thereby unlocking the full analytical potential of ExM across domains such as neuroscience, cell biology, and cancer research. 
+ExVEM is a self-supervised 3-D image-translation framework that converts
+expansion microscopy (ExM) volumes into virtual electron microscopy (EM)
+volumes. It learns from unpaired ExM and EM data and uses an anisotropic 3-D
+U-Net generator, multi-scale discriminators, cycle consistency, and
+intensity-group consistency.
 
-## Overview
+This repository contains only ExM-to-virtual-EM training and inference code.
+EM segmentation software and post-processing packages are not required.
 
-This repository implements a GAN-based model for the image translation task between LM and EM domains. Key features include:
+## Downloads
 
-- **3D Patch-Based Training:** The model is trained on 3D patches extracted from large LM and EM volumes.
-- **Anisotropic 3D U-Net Generator:** A modified U-Net with group normalization that is tailored to handle anisotropic imaging data.
-- **Multi-Scale Discriminator:** A multi-scale discriminator network that processes the generated images at different resolutions.
-- **Distributed Training Support:** Training supports multi-GPU distributed environments using PyTorch’s distributed package.
-- **Inference with Patch Stitching:** The test script employs a bump function to smoothly stitch the overlapping patch outputs back into a full volume.
+The inference demo and pretrained generator are available in one public Google
+Drive folder. The full dataset will be released separately through the
+BioImage Archive.
 
+| Asset | Hosting | Link or accession |
+|---|---|---|
+| Pretrained ExM-to-EM generator (`G_AB_Mouse_pretrained.pth`; `G_AB` only) | Google Drive | [ExVEM demo and model](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
+| Demo volume (`ExM_input.tif`) | Google Drive | [ExVEM demo and model](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
+| Full ExM/EM dataset | BioImage Archive | `BIOIMAGE_ARCHIVE_ACCESSION_OR_URL` |
 
-## Requirements
+The released `G_AB` file is sufficient for inference. `G_BA`, discriminators,
+optimizers, and scheduler states are not needed unless resuming full training.
 
-- Python 3.7+
-- [PyTorch](https://pytorch.org/) (with CUDA support)
-- [NumPy](https://numpy.org/)
-- [tqdm](https://github.com/tqdm/tqdm)
-- [Zarr](https://zarr.readthedocs.io/)
-- [TorchIO](https://torchio.readthedocs.io/)
-- [scikit-image](https://scikit-image.org/)
-- [TensorBoard](https://www.tensorflow.org/tensorboard) (for logging)
+## 1. System requirements
 
-Install the required packages using pip:
+### Tested configuration
 
-```bash
-pip install torch numpy tqdm zarr torchio scikit-image tensorboard
-```
+- Ubuntu 22.04 LTS
+- Python 3.11.15
+- PyTorch 2.6.0 with CUDA 12.4
+- NVIDIA driver 550.144.03
+- NVIDIA GeForce RTX 3090 with 24 GB VRAM
+- Package versions are specified in [`requirements.yml`](requirements.yml).
 
-## Installation
+Linux is the tested operating system. Inference also supports CPU execution,
+but training currently requires an NVIDIA CUDA GPU. For the default
+`16 x 256 x 256` patch, a GPU with at least 12 GB VRAM is recommended; 24 GB
+is recommended for comfortable operation and larger batches.
 
-Clone this repository and navigate to the project directory:
+## 2. Installation guide
+
+Clone the repository and create the Conda environment:
 
 ```bash
 git clone https://github.com/NICALab/ExEM.git
 cd ExEM
+conda env create -f requirements.yml
+conda activate ExVEM
 ```
 
-Ensure that your directory structure matches the one outlined above.
+Typical installation time is 10–20 minutes on a desktop with a broadband
+connection. No compilation of custom CUDA extensions is required.
 
-## Training
-
-To train the model, run the training script with the desired configuration. The training code supports distributed training if multiple GPUs are available.
-
-Example command for single GPU training:
+Check the installation:
 
 ```bash
-python train.py --LM_data_path /path/to/LM/data --EM_data_path /path/to/EM/data --exp_name my_experiment --n_epochs 500 --batch_size 1 --lr 0.0003 --patch_size 1 512 512 --patch_overlap 0 256 256
+python -m src.inference --help
+python -m src.train --help
 ```
 
-The `parse_arguments` function (in `src/utils/util.py`) defines numerous configurable options for:
-- Experiment naming and checkpointing.
-- Dataset paths and patch extraction parameters.
-- Loss weights (cycle loss, content loss, GAN loss, etc.).
-- Learning rate and optimizer configurations.
-- Optional scheduler and gradient clipping settings.
+## 3. Demo
 
-Training logs and generated images are saved to the specified `results_dir`.
+1. Download `ExM_input.tif` and `G_AB_Mouse_pretrained.pth` from the
+   [ExVEM Google Drive folder](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing).
+2. Arrange the files as described in [`demo_data/README.md`](demo_data/README.md).
+3. Run:
 
-## Testing / Inference
+```bash
+python -m src.inference \
+  --input demo_data/ExM_input.tif \
+  --checkpoint checkpoints/G_AB_Mouse_pretrained.pth \
+  --output outputs/demo_virtual_em_uint8.tif \
+  --roi 0 16 0 256 0 256 \
+  --patch-size 16 256 256 \
+  --overlap 8 128 128 \
+  --batch-size 1 \
+  --input-scale uint8 \
+  --output-dtype uint8 \
+  --device auto
+```
 
-The test script (`test.py`) performs inference on LM volumes by:
-- Loading the trained generator model.
-- Extracting overlapping patches using a predefined region of interest (ROI).
-- Applying a Gaussian “bump” function for smooth patch stitching.
-- Reconstructing the full volume from the processed patches.
+Expected output is a `uint8` TIFF stack with shape `[16,256,256]`. The command
+prints the output shape, device, and patch count. This one-patch demo takes a
+few seconds on an RTX 3090 and approximately 1–5 minutes on a typical CPU-only
+desktop. Runtime depends on storage and hardware.
 
+The complete demo input is a `uint8` stack with shape `[64,1024,1024]`. Remove
+the `--roi` line to translate the entire volume.
 
-Adjust the parameters (patch size, overlap, ROI, etc.) according to your dataset and experimental requirements.
+See the complete [inference tutorial](docs/INFERENCE.md).
 
-## Model Architecture
+## 4. Instructions for use
 
-### Generator
+### Inference on your data
 
-The generator is implemented as an anisotropic 3D U-Net with group normalization (see `model/generator_3d_groupnorm.py`). It consists of:
+Inputs may be 3-D TIFF stacks or Zarr arrays in `[Z,Y,X]` order. The default
+pretrained model expects `uint8` ExM intensity values. Overlapping predictions
+are combined using a positive Gaussian blending window.
 
-- A first convolution layer to increase the channel dimension.
-- A series of triple convolution blocks with downsampling and upsampling layers.
-- Skip connections between corresponding down- and up-sampling stages.
-- A final convolution layer that maps the output to the desired number of classes (channels).
+```bash
+python -m src.inference \
+  --input /path/to/exm_volume.tif \
+  --checkpoint /path/to/ExVEM_G_AB.pth \
+  --output /path/to/virtual_em.tif \
+  --patch-size 16 256 256 \
+  --overlap 8 128 128 \
+  --batch-size 1 \
+  --device cuda:0
+```
 
-### Discriminator
+Use `--output-dtype float32` to preserve the raw generator output. The default
+`uint8` output applies `round(clip(output, 0, 1) * 255)`.
 
-The discriminator (in `model/discriminator_3d.py`) is a multi-scale 3D network. Each scale is designed to process features at different resolutions. The model progressively downsamples the input volume and applies convolutional blocks with instance normalization and LeakyReLU activations.
+### Training
 
-## Dataset Preparation
+Training uses unpaired ExM and EM Zarr arrays. A minimal command is:
 
-The datasets are expected to be stored as Zarr files. The dataset class (`Light2EM_Dataset` in `src/utils/dataset.py`) handles:
+```bash
+python -m src.train \
+  --ExM_data_path /path/to/exm.zarr \
+  --EM_data_path /path/to/em.zarr \
+  --exp_name ExVEM_training \
+  --patch_size 16 256 256 \
+  --patch_overlap 8 128 128 \
+  --batch_size 1 \
+  --n_epochs 500
+```
 
-- Reading LM and EM volumes from Zarr files.
-- Extracting 3D patches with configurable sizes and overlaps.
-- Applying random transformations (flipping and rotations) to augment the training data.
+See the complete [training tutorial](docs/TRAINING.md). Training requires
+unpaired ExM and EM volumes; the Google Drive TIFF is an inference demo. The
+full training dataset will be released through the BioImage Archive at
+`BIOIMAGE_ARCHIVE_ACCESSION_OR_URL`.
 
-For testing, a similar dataset class (`Light2EM_Dataset_test`) is provided for efficient patch extraction and reconstruction.
+## Input and output conventions
+
+- Volumes use `[Z,Y,X]` axis order.
+- Default training and inference assume intensities in `[0,255]` and divide by
+  255 before the network.
+- `--input-scale unit` accepts floating-point inputs already scaled to `[0,1]`.
+- The public weight is a `G_AB.state_dict()` and may optionally have a
+  `module.` prefix from distributed training; the inference loader accepts both.
+- TIFF and Zarr are supported for inference input and output.
+
+## Model architecture
+
+The generator is an anisotropic 3-D U-Net with group normalization. It begins
+with a `1 x 5 x 5` convolution, performs four in-plane downsampling stages,
+uses 3-D residual convolution blocks, and reconstructs the output with skip
+connections. The training system uses a reverse generator and multi-scale
+discriminators, while public inference requires only `G_AB`.
+
+## Repository layout
+
+```text
+model/                   generator and discriminator definitions
+src/inference.py         G_AB-only TIFF/Zarr inference CLI
+src/train.py             unpaired ExM/EM training
+src/utils/               datasets and training utilities
+docs/INFERENCE.md        detailed inference tutorial
+docs/TRAINING.md         detailed training tutorial
+demo_data/README.md      demo bundle layout
+checkpoints/README.md    pretrained-weight layout
+requirements.yml         tested Conda environment
+```
+
+## Citation
+
+Publication and citation details will be added here when available.
