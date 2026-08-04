@@ -1,4 +1,8 @@
-# ExVEM: Expansion Microscopy to Virtual Electron Microscopy
+<div align="center">
+  <img src="assets/exvem_logo.png" width="300" alt="ExVEM logo">
+  <h1>ExVEM</h1>
+  <p><strong>Expansion Microscopy to Virtual Electron Microscopy</strong></p>
+</div>
 
 ExVEM is a self-supervised 3-D image-translation framework that converts
 expansion microscopy (ExM) volumes into virtual electron microscopy (EM)
@@ -8,6 +12,14 @@ intensity-group consistency.
 
 This repository contains only ExM-to-virtual-EM training and inference code.
 EM segmentation software and post-processing packages are not required.
+
+## ExM to virtual EM
+
+![Representative ExM input and ExVEM output](assets/exvem_translation_preview.png)
+
+Representative slice from the public `ExM_input.tif` demo, translated with
+the released `G_AB_Mouse_pretrained.pth` generator. The input and output show
+the same field of view.
 
 ## Downloads
 
@@ -169,3 +181,7 @@ requirements.yml         tested Conda environment
 ## Citation
 
 Publication and citation details will be added here when available.
+
+## License
+
+ExVEM is released under the [MIT License](LICENSE).
