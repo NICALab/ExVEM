@@ -17,9 +17,11 @@ EM segmentation software and post-processing packages are not required.
 
 ![Representative ExM input and ExVEM output](assets/exvem_translation_preview.png)
 
-Representative slice from the public `ExM_input.tif` demo, translated with
-the released `G_AB_Mouse_pretrained.pth` generator. The input and output show
-the same field of view.
+Bottom-right field of view from slice `z=8` of the public `ExM_input.tif`
+demo, translated with the released `G_AB_Mouse_pretrained.pth` generator. The
+input and output show identical coordinates. For visualization, the ExVEM
+panel uses the display range produced by pressing ImageJ **Auto** five times;
+this display-only adjustment does not alter the released model or raw output.
 
 ## Downloads
 
