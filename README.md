@@ -1,19 +1,39 @@
 <div align="center">
-  <img src="assets/exvem_logo.png" width="300" alt="ExVEM logo">
+  <img src="assets/exvem_logo.png" width="260" alt="ExVEM logo">
   <h1>ExVEM</h1>
-  <p><strong>Expansion Microscopy to Virtual Electron Microscopy</strong></p>
+  <p><strong>Expansion Microscopy → Virtual Electron Microscopy</strong></p>
+  <p>Self-supervised 3-D image translation for EM-style visualization of expansion microscopy volumes.</p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11">
+    <img src="https://img.shields.io/badge/PyTorch-2.6-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch 2.6">
+    <img src="https://img.shields.io/badge/CUDA-12.4-76B900?style=flat-square&logo=nvidia&logoColor=white" alt="CUDA 12.4">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-7A5AF8?style=flat-square" alt="MIT License"></a>
+  </p>
+
+  <p>
+    <a href="#quick-start">Quick start</a> ·
+    <a href="docs/INFERENCE.md">Inference guide</a> ·
+    <a href="docs/TRAINING.md">Training guide</a> ·
+    <a href="https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing">Model &amp; demo data</a>
+  </p>
 </div>
 
-ExVEM is a self-supervised 3-D image-translation framework that converts
-expansion microscopy (ExM) volumes into virtual electron microscopy (EM)
-volumes. It learns from unpaired ExM and EM data and uses an anisotropic 3-D
-U-Net generator, multi-scale discriminators, cycle consistency, and
+---
+
+ExVEM converts expansion microscopy (ExM) volumes into virtual electron
+microscopy (EM) volumes. It learns from unpaired ExM and EM data using an
+anisotropic 3-D U-Net, multi-scale discriminators, cycle consistency, and
 intensity-group consistency.
 
-This repository contains only ExM-to-virtual-EM training and inference code.
-EM segmentation software and post-processing packages are not required.
+| **Native 3-D translation** | **Unpaired learning** | **Seamless large-volume inference** |
+|:---:|:---:|:---:|
+| Preserves context across adjacent z-slices | Does not require matched ExM–EM fields of view | Blends overlapping patches to suppress tile boundaries |
 
-## ExM to virtual EM
+This repository focuses on ExM-to-virtual-EM training and inference. EM
+segmentation and post-processing packages are not required.
+
+## ExM → virtual EM
 
 | ExM input | ExVEM output |
 |:---:|:---:|
@@ -21,64 +41,60 @@ EM segmentation software and post-processing packages are not required.
 
 ## Downloads
 
-The inference demo and pretrained generator are available in one public Google
-Drive folder. The full dataset will be released separately through the
-BioImage Archive.
+| Resource | Contents | Access |
+|---|---|:---:|
+| **Pretrained generator** | `G_AB_Mouse_pretrained.pth` · ExM → virtual EM | [Download ↗](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
+| **Demo volume** | `ExM_input.tif` · `uint8` · `[64,1024,1024]` | [Download ↗](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
+| **Full ExM/EM dataset** | Large-scale training and evaluation data | **BioImage Archive · coming soon** |
 
-| Asset | Hosting | Link or accession |
+> [!NOTE]
+> The released `G_AB` checkpoint is all that is required for inference.
+> Resuming adversarial training additionally requires `G_BA`, discriminators,
+> optimizers, and scheduler states.
+
+## Quick start
+
+### System requirements
+
+| Component | Tested configuration | Notes |
 |---|---|---|
-| Pretrained ExM-to-EM generator (`G_AB_Mouse_pretrained.pth`; `G_AB` only) | Google Drive | [ExVEM demo and model](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
-| Demo volume (`ExM_input.tif`) | Google Drive | [ExVEM demo and model](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
-| Full ExM/EM dataset | BioImage Archive | `BIOIMAGE_ARCHIVE_ACCESSION_OR_URL` |
+| Operating system | Ubuntu 22.04 LTS | Linux is the tested platform |
+| Python | 3.11.15 | Python 3.11 recommended |
+| PyTorch | 2.6.0 | Installed from `requirements.txt` |
+| CUDA / driver | CUDA 12.4 / NVIDIA 550.144.03 | Required for training |
+| GPU | NVIDIA RTX 3090, 24 GB | ≥12 GB VRAM recommended; 24 GB preferred |
 
-The released `G_AB` file is sufficient for inference. `G_BA`, discriminators,
-optimizers, and scheduler states are not needed unless resuming full training.
+Inference supports CPU execution. Training currently requires an NVIDIA CUDA
+GPU. The default patch size is `16 × 256 × 256` in `Z × Y × X` order.
 
-## 1. System requirements
-
-### Tested configuration
-
-- Ubuntu 22.04 LTS
-- Python 3.11.15
-- PyTorch 2.6.0 with CUDA 12.4
-- NVIDIA driver 550.144.03
-- NVIDIA GeForce RTX 3090 with 24 GB VRAM
-- Package versions are specified in [`requirements.txt`](requirements.txt).
-
-Linux is the tested operating system. Inference also supports CPU execution,
-but training currently requires an NVIDIA CUDA GPU. For the default
-`16 x 256 x 256` patch, a GPU with at least 12 GB VRAM is recommended; 24 GB
-is recommended for comfortable operation and larger batches.
-
-## 2. Installation guide
-
-Clone the repository, create a Python virtual environment, and install all
-dependencies with pip:
+### Installation
 
 ```bash
 git clone git@github.com:NICALab/ExVEM.git
 cd ExVEM
+
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Typical installation time is 10–20 minutes on a desktop with a broadband
-connection. No compilation of custom CUDA extensions is required.
+Typical installation time is **10–20 minutes** on a desktop computer with a
+broadband connection. No custom CUDA extensions need to be compiled.
 
-Check the installation:
+Verify the installation:
 
 ```bash
 python -m src.inference --help
 python -m src.train --help
 ```
 
-## 3. Demo
+### Run the demo
 
 1. Download `ExM_input.tif` and `G_AB_Mouse_pretrained.pth` from the
    [ExVEM Google Drive folder](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing).
-2. Arrange the files as described in [`demo_data/README.md`](demo_data/README.md).
+2. Place them under `demo_data/` and `checkpoints/` as shown in
+   [the demo layout](demo_data/README.md).
 3. Run:
 
 ```bash
@@ -90,33 +106,34 @@ python -m src.inference \
   --patch-size 16 256 256 \
   --overlap 8 128 128 \
   --batch-size 1 \
-  --input-scale uint8 \
-  --output-dtype uint8 \
   --device auto
 ```
 
-Expected output is a `uint8` TIFF stack with shape `[16,256,256]`. The command
-prints the output shape, device, and patch count. This one-patch demo takes a
-few seconds on an RTX 3090 and approximately 1–5 minutes on a typical CPU-only
-desktop. Runtime depends on storage and hardware.
+<details>
+<summary><strong>Expected output and runtime</strong></summary>
 
-The complete demo input is a `uint8` stack with shape `[64,1024,1024]`. Remove
-the `--roi` line to translate the entire volume.
+The demo writes a `uint8` TIFF with shape `[16,256,256]` and prints the output
+shape, selected device, and patch count. The one-patch ROI takes a few seconds
+on an RTX 3090 and approximately 1–5 minutes on a typical CPU-only desktop.
 
-See the complete [inference tutorial](docs/INFERENCE.md).
+Remove the `--roi` option to translate the complete `[64,1024,1024]` demo
+volume. Runtime depends on hardware and storage throughput.
 
-## 4. Instructions for use
+</details>
 
-### Inference on your data
+For all options, see the complete [inference tutorial](docs/INFERENCE.md).
 
-Inputs may be 3-D TIFF stacks or Zarr arrays in `[Z,Y,X]` order. The default
-pretrained model expects `uint8` ExM intensity values. Overlapping predictions
-are combined using a positive Gaussian blending window.
+## Use ExVEM on your data
+
+### Inference
+
+ExVEM accepts 3-D TIFF stacks and Zarr arrays in `[Z,Y,X]` order. The released
+model expects `uint8` ExM intensities by default.
 
 ```bash
 python -m src.inference \
   --input /path/to/exm_volume.tif \
-  --checkpoint /path/to/ExVEM_G_AB.pth \
+  --checkpoint /path/to/G_AB_Mouse_pretrained.pth \
   --output /path/to/virtual_em.tif \
   --patch-size 16 256 256 \
   --overlap 8 128 128 \
@@ -124,12 +141,12 @@ python -m src.inference \
   --device cuda:0
 ```
 
-Use `--output-dtype float32` to preserve the raw generator output. The default
-`uint8` output applies `round(clip(output, 0, 1) * 255)`.
+Use `--output-dtype float32` to preserve raw generator values. The default
+`uint8` writer applies `round(clip(output, 0, 1) × 255)`.
 
 ### Training
 
-Training uses unpaired ExM and EM Zarr arrays. A minimal command is:
+Training uses unpaired ExM and EM Zarr volumes:
 
 ```bash
 python -m src.train \
@@ -142,41 +159,45 @@ python -m src.train \
   --n_epochs 500
 ```
 
-See the complete [training tutorial](docs/TRAINING.md). Training requires
-unpaired ExM and EM volumes; the Google Drive TIFF is an inference demo. The
-full training dataset will be released through the BioImage Archive at
-`BIOIMAGE_ARCHIVE_ACCESSION_OR_URL`.
+See the complete [training tutorial](docs/TRAINING.md). The Google Drive TIFF
+is an inference demo; full unpaired training data will be released through the
+BioImage Archive.
 
-## Input and output conventions
+## Data and model conventions
 
-- Volumes use `[Z,Y,X]` axis order.
-- Default training and inference assume intensities in `[0,255]` and divide by
-  255 before the network.
-- `--input-scale unit` accepts floating-point inputs already scaled to `[0,1]`.
-- The public weight is a `G_AB.state_dict()` and may optionally have a
-  `module.` prefix from distributed training; the inference loader accepts both.
-- TIFF and Zarr are supported for inference input and output.
+| Item | Convention |
+|---|---|
+| Volume axes | `[Z,Y,X]` |
+| Default input | `uint8`, scaled internally by `1/255` |
+| Unit-range input | Use `--input-scale unit` for floating point data in `[0,1]` |
+| Output formats | TIFF or Zarr |
+| Public checkpoint | `G_AB.state_dict()`; optional distributed `module.` prefix is accepted |
+| Default patch / overlap | `[16,256,256]` / `[8,128,128]` |
 
-## Model architecture
-
-The generator is an anisotropic 3-D U-Net with group normalization. It begins
-with a `1 x 5 x 5` convolution, performs four in-plane downsampling stages,
-uses 3-D residual convolution blocks, and reconstructs the output with skip
-connections. The training system uses a reverse generator and multi-scale
-discriminators, while public inference requires only `G_AB`.
-
-## Repository layout
+## Architecture
 
 ```text
-model/                   generator and discriminator definitions
-src/inference.py         G_AB-only TIFF/Zarr inference CLI
-src/train.py             unpaired ExM/EM training
-src/utils/               datasets and training utilities
-docs/INFERENCE.md        detailed inference tutorial
-docs/TRAINING.md         detailed training tutorial
-demo_data/README.md      demo bundle layout
-checkpoints/README.md    pretrained-weight layout
-requirements.txt         tested pip dependencies
+ExM volume → overlapping 3-D patches → anisotropic 3-D U-Net → blended virtual EM volume
+```
+
+The generator begins with a `1 × 5 × 5` convolution, uses four in-plane
+downsampling stages and 3-D residual convolution blocks, and reconstructs the
+output through skip connections. Training adds a reverse generator and
+multi-scale discriminators; inference requires only `G_AB`.
+
+## Project structure
+
+```text
+ExVEM/
+├── assets/                  README visuals
+├── checkpoints/             pretrained-weight instructions
+├── demo_data/               demo-data instructions
+├── docs/                    inference and training tutorials
+├── model/                   generators and discriminators
+├── src/                     training and inference code
+├── tests/                   inference smoke test
+├── requirements.txt         pinned pip dependencies
+└── LICENSE                  MIT License
 ```
 
 ## Citation
@@ -185,4 +206,4 @@ Publication and citation details will be added here when available.
 
 ## License
 
-ExVEM is released under the [MIT License](LICENSE).
+ExVEM is available under the [MIT License](LICENSE).
