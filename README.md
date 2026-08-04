@@ -45,8 +45,8 @@ is recommended for comfortable operation and larger batches.
 Clone the repository and create the Conda environment:
 
 ```bash
-git clone https://github.com/NICALab/ExEM.git
-cd ExEM
+git clone git@github.com:NICALab/ExVEM.git
+cd ExVEM
 conda env create -f requirements.yml
 conda activate ExVEM
 ```
