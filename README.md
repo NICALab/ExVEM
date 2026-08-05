@@ -9,13 +9,15 @@
     <img src="https://img.shields.io/badge/PyTorch-2.6-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" alt="PyTorch 2.6">
     <img src="https://img.shields.io/badge/CUDA-12.4-76B900?style=flat-square&logo=nvidia&logoColor=white" alt="CUDA 12.4">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-7A5AF8?style=flat-square" alt="MIT License"></a>
+    <a href="https://doi.org/10.6019/S-BSST3252"><img src="https://img.shields.io/badge/Dataset-10.6019%2FS--BSST3252-0A7B83?style=flat-square" alt="Dataset DOI"></a>
   </p>
 
   <p>
     <a href="#quick-start">Quick start</a> ·
     <a href="docs/INFERENCE.md">Inference guide</a> ·
     <a href="docs/TRAINING.md">Training guide</a> ·
-    <a href="https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing">Model &amp; demo data</a>
+    <a href="https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing">Model &amp; demo data</a> ·
+    <a href="https://doi.org/10.6019/S-BSST3252">Full dataset</a>
   </p>
 </div>
 
@@ -45,7 +47,7 @@ segmentation and post-processing packages are not required.
 |---|---|:---:|
 | **Pretrained generator** | `G_AB_Mouse_pretrained.pth` · ExM → virtual EM | [Download ↗](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
 | **Demo volume** | `ExM_input.tif` · `uint8` · `[64,1024,1024]` | [Download ↗](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
-| **Full ExM/EM dataset** | Large-scale training and evaluation data | **BioImage Archive · coming soon** |
+| **Full ExM/EM dataset** | Large-scale training and evaluation data | [BioStudies dataset ↗](https://doi.org/10.6019/S-BSST3252) |
 
 > [!NOTE]
 > The released `G_AB` checkpoint is all that is required for inference.
@@ -160,8 +162,8 @@ python -m src.train \
 ```
 
 See the complete [training tutorial](docs/TRAINING.md). The Google Drive TIFF
-is an inference demo; full unpaired training data will be released through the
-BioImage Archive.
+is an inference demo; the full unpaired training and evaluation data are
+available from the [BioStudies dataset](https://doi.org/10.6019/S-BSST3252).
 
 ## Data and model conventions
 

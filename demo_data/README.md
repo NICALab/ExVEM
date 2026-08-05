@@ -12,6 +12,5 @@ demo_data/
 
 The inference TIFF uses `[Z,Y,X]` order and `uint8` intensities. It is provided
 to demonstrate pretrained inference. Training additionally requires an
-unpaired EM volume; the full training dataset will be hosted by the BioImage
-Archive at
-`BIOIMAGE_ARCHIVE_ACCESSION_OR_URL`.
+unpaired EM volume; the full training dataset is available from the
+[BioStudies dataset (10.6019/S-BSST3252)](https://doi.org/10.6019/S-BSST3252).

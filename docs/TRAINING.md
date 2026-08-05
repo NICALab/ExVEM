@@ -10,7 +10,7 @@ Training requires two unpaired 3-D Zarr arrays: one ExM volume and one EM
 volume. The public Google Drive folder contains `ExM_input.tif` for inference
 and does not include an EM training volume, so it cannot by itself reproduce
 training. Use your own unpaired pair or download the full release from the
-BioImage Archive when it becomes available.
+[BioStudies dataset](https://doi.org/10.6019/S-BSST3252).
 
 ## 2. Smoke training
 
@@ -45,11 +45,8 @@ the number of patches in the selected volumes.
 
 ## 3. Train on the full dataset
 
-The full release will be available from the BioImage Archive:
-
-```text
-BIOIMAGE_ARCHIVE_ACCESSION_OR_URL
-```
+Download the full release from the
+[BioStudies dataset (10.6019/S-BSST3252)](https://doi.org/10.6019/S-BSST3252).
 
 After downloading the unpaired ExM and EM Zarr volumes:
 
