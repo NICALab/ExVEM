@@ -9,8 +9,9 @@ order, normally with `uint8` intensities.
 Training requires two unpaired 3-D Zarr arrays: one ExM volume and one EM
 volume. The public Google Drive folder contains `ExM_input.tif` for inference
 and does not include an EM training volume, so it cannot by itself reproduce
-training. Use your own unpaired pair or download the full release from the
-[BioStudies dataset](https://doi.org/10.6019/S-BSST3252).
+training. The [BioStudies release](https://doi.org/10.6019/S-BSST3252)
+contains large-scale ExM inputs and translated ExVEM outputs; the ExVEM
+outputs do not replace the EM-domain images required to train a new model.
 
 ## 2. Smoke training
 
@@ -43,12 +44,9 @@ outputs/tsboard/ExVEM_demo_train/
 The smoke run should take a few minutes on a 24-GB RTX-class GPU, depending on
 the number of patches in the selected volumes.
 
-## 3. Train on the full dataset
+## 3. Train on your full dataset
 
-Download the full release from the
-[BioStudies dataset (10.6019/S-BSST3252)](https://doi.org/10.6019/S-BSST3252).
-
-After downloading the unpaired ExM and EM Zarr volumes:
+After preparing your own unpaired ExM and EM Zarr volumes:
 
 ```bash
 python -m src.train \

@@ -12,5 +12,7 @@ demo_data/
 
 The inference TIFF uses `[Z,Y,X]` order and `uint8` intensities. It is provided
 to demonstrate pretrained inference. Training additionally requires an
-unpaired EM volume; the full training dataset is available from the
-[BioStudies dataset (10.6019/S-BSST3252)](https://doi.org/10.6019/S-BSST3252).
+unpaired EM volume. The
+[BioStudies dataset (10.6019/S-BSST3252)](https://doi.org/10.6019/S-BSST3252)
+contains large-scale ExM inputs and translated ExVEM outputs, not the
+EM-domain volume needed to train a new model.

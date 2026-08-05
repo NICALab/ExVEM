@@ -47,7 +47,7 @@ segmentation and post-processing packages are not required.
 |---|---|:---:|
 | **Pretrained generator** | `G_AB_Mouse_pretrained.pth` · ExM → virtual EM | [Download ↗](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
 | **Demo volume** | `ExM_input.tif` · `uint8` · `[64,1024,1024]` | [Download ↗](https://drive.google.com/drive/folders/1EemQRpL5038rY5ymVBZx3voreOk8t0qy?usp=sharing) |
-| **Full ExM/EM dataset** | Large-scale training and evaluation data | [BioStudies dataset ↗](https://doi.org/10.6019/S-BSST3252) |
+| **Full ExM/ExVEM dataset** | Large-scale source and translated volumes | [BioStudies dataset ↗](https://doi.org/10.6019/S-BSST3252) |
 
 > [!NOTE]
 > The released `G_AB` checkpoint is all that is required for inference.
@@ -162,8 +162,8 @@ python -m src.train \
 ```
 
 See the complete [training tutorial](docs/TRAINING.md). The Google Drive TIFF
-is an inference demo; the full unpaired training and evaluation data are
-available from the [BioStudies dataset](https://doi.org/10.6019/S-BSST3252).
+is an inference demo. The large-scale ExM inputs and translated ExVEM outputs
+are available from the [BioStudies dataset](https://doi.org/10.6019/S-BSST3252).
 
 ## Data and model conventions
 
