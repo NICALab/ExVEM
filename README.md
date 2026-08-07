@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/exvem_logo.png" width="260" alt="ExVEM logo">
+  <img src="assets/exvem_logo_v2.png" width="260" alt="ExVEM logo">
   <h1>ExVEM</h1>
   <p><strong>Expansion Microscopy → Virtual Electron Microscopy</strong></p>
   <p>Self-supervised 3-D image translation for EM-style visualization of expansion microscopy volumes.</p>
