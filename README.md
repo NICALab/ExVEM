@@ -60,7 +60,7 @@ segmentation and post-processing packages are not required.
 
 | Component | Tested configuration | Notes |
 |---|---|---|
-| Operating system | Ubuntu 22.04 LTS | Linux is the tested platform |
+| Operating system | Ubuntu 22.04 LTS | Linux is the tested platform; installation instructions are given for Linux, macOS, and Windows |
 | Python | 3.11.15 | Python 3.11 recommended |
 | PyTorch | 2.6.0 | Installed from `requirements.txt` |
 | CUDA / driver | CUDA 12.4 / NVIDIA 550.144.03 | Required for training |
@@ -71,15 +71,78 @@ GPU. The default patch size is `16 × 256 × 256` in `Z × Y × X` order.
 
 ### Installation
 
-```bash
-git clone git@github.com:NICALab/ExVEM.git
-cd ExVEM
+Clone the repository over HTTPS (no SSH key is required):
 
+```bash
+git clone https://github.com/NICALab/ExVEM.git
+cd ExVEM
+```
+
+If Git is not installed, download the repository as a ZIP file from the GitHub
+page (**Code → Download ZIP**), extract it, and open a terminal in the
+extracted `ExVEM` folder.
+
+Then create a Python 3.11 environment using **either** conda (option A) or
+`venv` (option B).
+
+#### Option A: conda (Linux, macOS, and Windows)
+
+Install [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/install)
+or Anaconda, then run the following commands in a terminal (on Windows, use the
+*Anaconda Prompt*):
+
+```bash
+conda create -n exvem python=3.11 -y
+conda activate exvem
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+#### Option B: venv
+
+Linux and macOS:
+
+```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
+
+Windows (Command Prompt):
+
+```bat
+py -3.11 -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+Windows (PowerShell):
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+If PowerShell blocks the activation script, run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and try again.
+
+#### Computers without an NVIDIA GPU (including macOS)
+
+`requirements.txt` installs the CUDA 12.4 build of PyTorch, which is available
+for Linux and Windows. On macOS, or on any computer without an NVIDIA GPU,
+install the CPU build instead by replacing the last command in either option
+with:
+
+```bash
+python -m pip install -r requirements-cpu.txt
+```
+
+The CPU build supports inference, including the demo below; training requires
+an NVIDIA CUDA GPU.
 
 Typical installation time is **10–20 minutes** on a desktop computer with a
 broadband connection. No custom CUDA extensions need to be compiled.
@@ -110,6 +173,10 @@ python -m src.inference \
   --batch-size 1 \
   --device auto
 ```
+
+The multi-line commands in this README use `\` line continuations, which work
+in Linux and macOS shells. On Windows, replace `\` with `^` in Command Prompt
+or with a backtick (`` ` ``) in PowerShell, or write the command on one line.
 
 <details>
 <summary><strong>Expected output and runtime</strong></summary>
@@ -198,7 +265,8 @@ ExVEM/
 ├── model/                   generators and discriminators
 ├── src/                     training and inference code
 ├── tests/                   inference smoke test
-├── requirements.txt         pinned pip dependencies
+├── requirements.txt         pinned pip dependencies (CUDA 12.4 PyTorch)
+├── requirements-cpu.txt     pinned pip dependencies (CPU-only PyTorch)
 └── LICENSE                  MIT License
 ```
 

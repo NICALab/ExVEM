@@ -1,0 +1,9 @@
+torch==2.6.0
+torchvision==0.21.0
+numpy==2.2.6
+zarr==2.18.7
+tifffile==2025.2.18
+scikit-image==0.25.2
+tensorboard==2.19.0
+tqdm==4.67.1
+pytest==8.3.5
